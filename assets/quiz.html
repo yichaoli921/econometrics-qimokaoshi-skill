@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高级计量经济学(II) · 选择题练习</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 24px 30px;
+    text-align: center;
+  }
+  .header h1 { font-size: 22px; margin-bottom: 6px; }
+  .header p { opacity: 0.9; font-size: 13px; }
+
+  .progress-bar {
+    background: #f0f0f0;
+    height: 6px;
+    position: relative;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+    height: 100%;
+    transition: width 0.3s;
+  }
+
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    padding: 14px;
+    background: #fafafa;
+    border-bottom: 1px solid #eee;
+  }
+  .stat { text-align: center; }
+  .stat-label { font-size: 11px; color: #888; }
+  .stat-value { font-size: 20px; font-weight: bold; color: #667eea; }
+
+  .chapter-tag {
+    display: inline-block;
+    background: #f0f0ff;
+    color: #667eea;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  .question-card {
+    padding: 30px;
+  }
+  .question-text {
+    font-size: 16px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    color: #2c3e50;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    border: 2px solid #e0e0e0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    background: white;
+  }
+  .option:hover:not(.disabled) {
+    border-color: #667eea;
+    background: #f8f9ff;
+    transform: translateX(4px);
+  }
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #f0f0f0;
+    color: #888;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 12px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .option-text { flex: 1; line-height: 1.6; }
+
+  .option.correct {
+    border-color: #28a745;
+    background: #d4edda;
+  }
+  .option.correct .option-letter {
+    background: #28a745;
+    color: white;
+  }
+  .option.wrong {
+    border-color: #dc3545;
+    background: #f8d7da;
+  }
+  .option.wrong .option-letter {
+    background: #dc3545;
+    color: white;
+  }
+  .option.disabled { cursor: not-allowed; opacity: 0.7; }
+
+  .explanation {
+    margin-top: 20px;
+    padding: 18px;
+    background: #fff8e1;
+    border-left: 4px solid #ffc107;
+    border-radius: 6px;
+    line-height: 1.7;
+    font-size: 14px;
+    display: none;
+  }
+  .explanation.show { display: block; animation: fadeIn 0.4s; }
+  .explanation strong { color: #d32f2f; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 24px;
+  }
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(102,126,234,0.4); }
+  .btn-secondary {
+    background: #e0e0e0;
+    color: #555;
+  }
+  .btn-secondary:hover { background: #d0d0d0; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .result-screen {
+    text-align: center;
+    padding: 40px 30px;
+  }
+  .score-circle {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: conic-gradient(#4facfe 0deg, #00f2fe 360deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 56px;
+    font-weight: bold;
+    position: relative;
+  }
+  .score-circle::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: white;
+    z-index: 0;
+  }
+  .score-circle span { position: relative; z-index: 1; color: #667eea; }
+  .result-message { font-size: 22px; margin-bottom: 12px; color: #2c3e50; }
+  .result-detail { color: #888; margin-bottom: 28px; }
+
+  .breakdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .breakdown-item {
+    padding: 14px;
+    border-radius: 10px;
+    background: #fafafa;
+    text-align: center;
+  }
+  .breakdown-item .num { font-size: 22px; font-weight: bold; color: #667eea; }
+  .breakdown-item .label { font-size: 11px; color: #888; margin-top: 4px; }
+
+  .start-screen { padding: 40px 30px; text-align: center; }
+  .start-screen h2 { color: #667eea; margin-bottom: 16px; }
+  .start-screen p { color: #555; line-height: 1.8; margin-bottom: 20px; }
+  .mode-selector {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 24px 0;
+    flex-wrap: wrap;
+  }
+  .mode-btn {
+    padding: 14px 24px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    cursor: pointer;
+    background: white;
+    transition: all 0.2s;
+  }
+  .mode-btn:hover { border-color: #667eea; background: #f8f9ff; }
+  .mode-btn.active { border-color: #667eea; background: #667eea; color: white; }
+  .mode-btn strong { display: block; font-size: 16px; margin-bottom: 4px; }
+  .mode-btn small { font-size: 11px; opacity: 0.8; }
+
+  /* 历史记录 */
+  .history-screen { padding: 30px; }
+  .history-screen h2 { color: #667eea; margin-bottom: 20px; text-align: center; }
+
+  .history-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .history-stat {
+    padding: 16px 12px;
+    background: linear-gradient(135deg, #f5f7ff 0%, #e8edff 100%);
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #e0e8ff;
+  }
+  .history-stat-num { font-size: 26px; font-weight: bold; color: #667eea; }
+  .history-stat-label { font-size: 12px; color: #888; margin-top: 4px; }
+  .history-stat-sub { font-size: 10px; color: #aaa; margin-top: 2px; }
+
+  .chart-container {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .chart-container h3 { color: #555; margin-bottom: 16px; font-size: 15px; }
+
+  .history-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .history-table th {
+    background: #f5f7ff;
+    color: #555;
+    padding: 12px 8px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .history-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+  }
+  .history-table tr:hover { background: #fafbff; }
+  .history-table tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-40 { background: #e3f2fd; color: #1976d2; }
+  .badge-20 { background: #f3e5f5; color: #7b1fa2; }
+  .badge-110 { background: #fff3e0; color: #e65100; }
+
+  .accuracy-high { color: #28a745; font-weight: 600; }
+  .accuracy-mid  { color: #ff9800; font-weight: 600; }
+  .accuracy-low  { color: #dc3545; font-weight: 600; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #aaa;
+  }
+  .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  .btn-danger {
+    background: #dc3545;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-danger:hover { background: #c82333; transform: translateY(-1px); }
+
+  .best-score {
+    display: inline-block;
+    background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-left: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎯 高级计量经济学(II) · 选择题练习</h1>
+    <p>基于复习资料 · 共 110 题 · 随机抽 40 题测试</p>
+  </div>
+
+  <!-- 开始界面 -->
+  <div id="startScreen" class="start-screen">
+    <h2>准备好了吗？</h2>
+    <p>每次随机从 <strong>110 题</strong>题库中抽取，做完一题立刻判分<br>
+       错题会显示详细解析，做完给出总分</p>
+
+    <div style="margin: 24px 0;">
+      <p style="color: #888; font-size: 13px;">选择题数量</p>
+      <div class="mode-selector">
+        <div class="mode-btn active" data-n="40" onclick="setMode(40, this)">
+          <strong>40 题</strong><small>模拟考试</small>
+        </div>
+        <div class="mode-btn" data-n="20" onclick="setMode(20, this)">
+          <strong>20 题</strong><small>快速刷题</small>
+        </div>
+        <div class="mode-btn" data-n="110" onclick="setMode(110, this)">
+          <strong>110 题</strong><small>全部刷完</small>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz()" style="font-size: 16px; padding: 14px 40px;">开始答题</button>
+    <button class="btn btn-secondary" onclick="showHistory()" style="margin-left: 12px; font-size: 14px; padding: 14px 24px;">📊 查看历史记录</button>
+
+    <p style="margin-top: 30px; font-size: 12px; color: #aaa;">
+      题目数据来源：高级计量经济学(II) 复习资料选择题
+    </p>
+  </div>
+
+  <!-- 历史记录界面 -->
+  <div id="historyScreen" class="history-screen" style="display:none;">
+    <h2>📊 我的刷题历史</h2>
+
+    <div id="historyEmpty" class="empty-state" style="display:none;">
+      <div class="emoji">📝</div>
+      <p>还没有刷题记录<br>快去刷几套看看吧</p>
+    </div>
+
+    <div id="historyContent" style="display:none;">
+      <div class="history-stats">
+        <div class="history-stat">
+          <div class="history-stat-num" id="statTotal">0</div>
+          <div class="history-stat-label">总刷题次数</div>
+        </div>
+        <div class="history-stat">
+          <div class="history-stat-num" id="statAvg">0%</div>
+          <div class="history-stat-label">平均正确率</div>
+        </div>
+        <div class="history-stat">
+          <div class="history-stat-num" id="statBest">0%</div>
+          <div class="history-stat-label">最高正确率</div>
+          <div class="history-stat-sub" id="statBestWhen"></div>
+        </div>
+        <div class="history-stat">
+          <div class="history-stat-num" id="statLast">0%</div>
+          <div class="history-stat-label">最近正确率</div>
+          <div class="history-stat-sub" id="statLastWhen"></div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <h3>📈 正确率走势</h3>
+        <canvas id="progressChart" style="max-height: 320px;"></canvas>
+      </div>
+
+      <h3 style="color: #555; margin: 20px 0 12px; font-size: 15px;">📋 详细记录</h3>
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>序号</th>
+            <th>时间</th>
+            <th>模式</th>
+            <th>正确率</th>
+            <th>得分</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody"></tbody>
+      </table>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="backToStart()">← 返回</button>
+        <button class="btn btn-danger" onclick="clearHistory()">🗑️ 清空记录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 答题界面 -->
+  <div id="quizScreen" style="display:none;">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">进度</div>
+        <div class="stat-value" id="progressText">1/40</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">已答对</div>
+        <div class="stat-value" id="correctText" style="color: #28a745;">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">已答错</div>
+        <div class="stat-value" id="wrongText" style="color: #dc3545;">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">正确率</div>
+        <div class="stat-value" id="accuracyText">—</div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <span class="chapter-tag" id="chapterTag">第X章</span>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="explanation" id="explanation"></div>
+
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="restartQuiz()">重新开始</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>下一题 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结果界面 -->
+  <div id="resultScreen" class="result-screen" style="display:none;">
+    <div class="score-circle" id="scoreCircle"><span id="scoreValue">0</span></div>
+    <div class="result-message" id="resultMessage">太棒了！</div>
+    <div class="result-detail" id="resultDetail"></div>
+
+    <div class="breakdown">
+      <div class="breakdown-item">
+        <div class="num" id="finalCorrect" style="color:#28a745;">0</div>
+        <div class="label">答对</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="num" id="finalWrong" style="color:#dc3545;">0</div>
+        <div class="label">答错</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="num" id="finalAccuracy" style="color:#667eea;">0%</div>
+        <div class="label">正确率</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="num" id="finalScore" style="color:#ffc107;">0</div>
+        <div class="label">得分（40题时）</div>
+      </div>
+    </div>
+
+    <div id="wrongList" style="text-align: left; margin: 20px 0;"></div>
+
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+      <button class="btn btn-primary" onclick="restartQuiz()">再来一组</button>
+      <button class="btn btn-secondary" onclick="reviewWrong()">查看错题解析</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTION_BANK = [
+  // 第 2 章 线性面板数据模型
+  {chapter: "第2章 线性面板数据模型", q: "我们一般说的短面板主要指：", opts: ["个体样本个数远远大于时间个数的面板数据","时间样本个数远远大于个体数量的面板数据","个体样本和时间样本个数都比较小的面板数据","个体样本和时间样本个数都比较大面板数据"], ans: "A", exp: "短面板的核心特征是 N（个体数）远大于 T（时间数），例如几千个个体只有 3-5 年数据。B 是长面板，C 和 D 不涉及 N 与 T 的相对大小对比。"},
+  {chapter: "第2章 线性面板数据模型", q: "个体效应变截距模型可以描述：", opts: ["不同个体之间的相关性和不同时间的异质性","不同个体之间的相关性和不同时间的相关性","不同个体与不同时间的异质性","不同个体与不同时间的相关性"], ans: "C", exp: "个体效应变截距模型通过让截距随个体变化（α_i）来刻画异质性（heterogeneity），反映不随时间变化的个体差异，同时保持斜率不变，共同描述不同个体和不同时间的特征差异。"},
+  {chapter: "第2章 线性面板数据模型", q: "对于混合模型，哪种估计方法是有效估计：", opts: ["POLS","LSDV","RE-FGLS","Within"], ans: "A", exp: "混合模型假设所有个体具有相同的截距和斜率，不存在个体效应，因此直接使用混合 OLS（POLS）即是最有效的估计方法。LSDV 和 Within 是为 FE 模型设计的，RE-FGLS 是为 RE 模型设计的。"},
+  {chapter: "第2章 线性面板数据模型", q: "对于个体变截距固定效应模型，以下说法正确的是：", opts: ["个体截距项与扰动项相关","个体截距项与解释变量相关","解释变量与扰动项相关","个体截距项与被解释变量不相关"], ans: "B", exp: "FE 模型的核心假设是个体截距与解释变量相关——这恰恰是 FE 与 RE 的根本区别。正是因为这种相关性，FE 模型通过组内变换或 LSDV 消除个体效应来获得一致估计。"},
+  {chapter: "第2章 线性面板数据模型", q: "对于固定效应模型，哪种估计方法无法获得一致估计：", opts: ["Within","Between","LSDV","First Difference"], ans: "B", exp: "Between 估计（组间估计）仅利用个体均值之间的变异，在 FE 模型下忽略了组内信息，因此无法获得一致估计。Within、LSDV 和 FD 都能通过不同的方式消除个体效应，获得一致估计。"},
+  {chapter: "第2章 线性面板数据模型", q: "对于随机效应模型，能获得有效估计的方法是：", opts: ["POLS","LSDV","RE-GLS","RE-FGLS"], ans: "D", exp: "RE 模型假设个体效应与解释变量不相关，此时误差项存在个体内相关性（组内相关），普通 OLS 不再有效。RE-FGLS（可行广义最小二乘）通过估计误差的方差-协方差结构进行加权，是 RE 模型的有效估计。"},
+  {chapter: "第2章 线性面板数据模型", q: "在个体变截距模型中，使用 F 检验在混合模型和固定效应模型中进行选择时，F 检验的自由度为：", opts: ["F(N, NT-N)","F(N-1, NT-N)","F(N-1, NT-N-k)","F(N, NT-N-K)"], ans: "C", exp: "F 检验比较混合模型（约束模型）与 FE 模型（无约束模型）。约束条件为所有个体截距相等，共 N-1 个约束；无约束模型的自由度为 NT-N-k。因此 F 统计量服从 F(N-1, NT-N-k) 分布。"},
+  {chapter: "第2章 线性面板数据模型", q: "在面板回归模型中，我们判断模型应该选择固定效应还是随机效应，通常使用的检验方法是：", opts: ["F 检验","Hausman 检验","BG 检验","ADF 检验"], ans: "B", exp: "Hausman 检验专门用于 FE vs RE 的选择。其原理是：在 RE 假设下，RE-FGLS 和 FE 估计量都是一致的，但 RE 更有效；在 FE 假设下，只有 FE 是一致的。如果两者差异显著（拒绝 H0），说明 RE 的假设不成立，应选 FE。"},
+  {chapter: "第2章 线性面板数据模型", q: "对于个体变截距固定效应模型，在模型预测时，无法预测的是：", opts: ["样本外的时间","样本内的时间","样本外的个体","样本内的个体"], ans: "C", exp: "FE 模型为每个样本内个体估计了特定的截距项 α_i。样本外的新个体没有对应的 α_i 估计值，因此无法进行预测。样本内个体不论时间在样本内还是样本外，只要有估计的 α_i 就可以预测。"},
+  {chapter: "第2章 线性面板数据模型", q: "我们主要使用 LSDV 估计以下哪种模型：", opts: ["混合模型","固定效应模型","随机效应模型","以上都不对"], ans: "B", exp: "LSDV（Least Squares Dummy Variable）通过引入 N-1 个个体虚拟变量来表示个体效应，将个体效应作为参数直接估计，这正是固定效应模型的经典估计方法。"},
+
+  // 第 3 章 动态面板模型
+  {chapter: "第3章 动态面板模型", q: "动态面板模型主要考虑引入：", opts: ["解释变量的滞后期","被解释变量的滞后期","扰动项的滞后期","参数的滞后期"], ans: "B", exp: "动态面板模型的\"动态\"体现在引入被解释变量的滞后项 y_{i,t-1} 作为解释变量，用于捕捉状态依赖效应（如惯性、调整成本等）。这是动态面板区别于静态面板的核心特征。"},
+  {chapter: "第3章 动态面板模型", q: "使用普通面板回归模型的估计方法估计动态面板模型会产生：", opts: ["内生性","多重共线性","异方差","不可识别"], ans: "A", exp: "在动态面板中，y_{i,t-1} 包含个体效应 α_i 的成分（因为 y_{i,t-1} 也是由 α_i 决定），而 α_i 又与 y_{i,t-1} 相关，从而产生内生性问题（Nickell 偏误），使得 POLS/FE/RE 估计均不一致。"},
+  {chapter: "第3章 动态面板模型", q: "差分 GMM 中使用的工具变量为：", opts: ["解释变量滞后期","被解释变量滞后期","解释变量差分的滞后期","被解释变量差分的滞后期"], ans: "B", exp: "差分 GMM（Arellano-Bond）先对原方程进行一阶差分以消除 α_i，然后用被解释变量水平值的滞后期（y_{i,t-2}, y_{i,t-3}, ...）作为差分方程中 Δy_{i,t-1} 的工具变量。"},
+  {chapter: "第3章 动态面板模型", q: "差分 GMM 估计方法要求：", opts: ["原模型扰动项不存在自相关","差分模型扰动项不存在自相关","原模型扰动项不存在异方差","差分模型扰动项不存在异方差"], ans: "A", exp: "差分 GMM 使用水平滞后值作为工具变量的前提是原模型扰动项不存在自相关。如果原模型 ε_{it} 无自相关，则差分后的扰动项 Δε_{it} 是一阶自相关的（MA(1)），但不影响差分 GMM 的有效性——关键是差分后不能有二阶自相关。"},
+  {chapter: "第3章 动态面板模型", q: "水平 GMM 估计使用的工具变量是：", opts: ["解释变量的滞后期","解释变量差分的滞后期","被解释变量的滞后期","被解释变量差分的滞后期"], ans: "D", exp: "水平 GMM 对水平方程进行估计，使用被解释变量差分的滞后期作为 y_{i,t-1} 的工具变量。其前提是差分值 Δy_{i,t-1} 与个体效应 α_i 不相关（需要额外的稳态假设）。"},
+  {chapter: "第3章 动态面板模型", q: "以下哪种估计方法无法估计不随时间变化的变量的系数：", opts: ["水平 GMM","差分 GMM","系统 GMM","以上答案都不对"], ans: "B", exp: "差分 GMM 对原方程进行一阶差分，所有不随时间变化的变量（如性别、民族等）在差分过程中被消去，因此无法估计这些变量的系数。水平 GMM 和系统 GMM 均保留水平方程，可以估计这类变量。"},
+  {chapter: "第3章 动态面板模型", q: "对于长面板数据动态面板模型，常使用的估计方法是：", opts: ["水平 GMM","差分 GMM","系统 GMM","LSDVC"], ans: "D", exp: "在 T 较大时（长面板），差分 GMM 和系统 GMM 会产生过多的工具变量（工具变量数量随 T 增长），导致弱工具变量问题。此时更适合使用 LSDVC（偏差修正的 LSDV），因为 T 大时 Nickell 偏误本身已经较小，只需做简单修正即可。"},
+  {chapter: "第3章 动态面板模型", q: "动态面板模型中一般使用什么方法检验工具变量的有效性：", opts: ["自相关检验","Sargan 检验","Hausman 检验","异方差检验"], ans: "B", exp: "Sargan 检验（也称 Hansen J 检验）是过度识别约束检验，用于检验 GMM 估计中工具变量的整体有效性。H0 为所有工具变量均有效（与扰动项不相关）。注意 Hausman 检验用于 FE vs RE 选择，不是检验工具变量的。"},
+  {chapter: "第3章 动态面板模型", q: "相比于系统 GMM，水平 GMM 的缺点是：", opts: ["有偏","有效性差","稳健性差","非一致"], ans: "B", exp: "水平 GMM 仅利用水平方程的矩条件，未利用差分方程的信息，因此信息利用不充分，导致估计的有效性（效率）较差。系统 GMM 通过同时使用水平方程和差分方程的矩条件，显著提高了估计效率。"},
+  {chapter: "第3章 动态面板模型", q: "相比于系统 GMM，差分 GMM 的缺点是：", opts: ["有偏","非一致","要求扰动项无自相关","无法估计不随时间变化变量的系数"], ans: "D", exp: "差分 GMM 的一阶差分步骤会消去除所有不随时间变化的变量，因此无法估计这些变量的系数。系统 GMM 保留了水平方程，可以估计这类变量。A、B 错误（差分 GMM 也是一致估计），C 是差分 GMM 和系统 GMM 的共同要求。"},
+
+  // 第 4 章 面板门限及分位数模型
+  {chapter: "第4章 面板门限及分位数模型", q: "面板门限回归模型主要用于进行哪种分析：", opts: ["稳健性分析","异质性分析","传导机制分析","预测分析"], ans: "B", exp: "面板门限回归模型的核心用途是异质性分析——通过门槛变量将样本划分为不同区间，考察 X 对 Y 的影响在不同区间内是否存在差异（即效应的异质性）。这不是稳健性检验（A），也不是中介效应的传导机制分析（C）。"},
+  {chapter: "第4章 面板门限及分位数模型", q: "确定模型为单门槛还是双门槛主要利用哪种检验：", opts: ["门限效应检验","门限值检验","Sargan 检验","Hausman 检验"], ans: "A", exp: "门限效应检验通过假设检验判断是否存在门槛以及门槛的数量。首先检验是否存在一个门槛（单门槛 vs 无门槛），若拒绝再检验是否存在两个门槛（双门槛 vs 单门槛），依次递推。"},
+  {chapter: "第4章 面板门限及分位数模型", q: "为了判断门槛的取值是否在其可能的取值范围内，我们需要对门槛回归模型进行：", opts: ["门限效应检验","门限值检验","Sargan 检验","Hausman 检验"], ans: "B", exp: "门限值检验用于判断估计出的门槛值是否落在样本数据的合理范围内。因为门槛变量取值范围有限，需要确保门槛值具有统计和经济意义上的合理性。例如工作年限门槛值应在 0-18 年之间。"},
+  {chapter: "第4章 面板门限及分位数模型", q: "以下关于门槛变量的说法正确的是：", opts: ["门槛变量不能是核心解释变量本身","门槛变量不能是核心解释变量本身","门槛变量可以是虚拟变量","门槛变量可以是被解释变量"], ans: "A", exp: "门槛变量可以是核心解释变量本身。例如在研究收入对消费的影响时，收入本身既作为解释变量，又可以作为门槛变量，考察不同收入水平下消费行为是否存在差异。门槛变量不能是虚拟变量（C 错），也不能是被解释变量（D 错）。"},
+  {chapter: "第4章 面板门限及分位数模型", q: "门限回归模型本质上属于：", opts: ["变截距模型","变斜率模型","变截距和变斜率模型","以上都不对"], ans: "B", exp: "门限回归模型的关键特征是：不同门槛区间内，核心解释变量的回归系数（斜率）不同。例如在低门槛区间内 β_1，在高门槛区间内 β_2。因此本质上属于变斜率模型。截距可以相同也可以不同，但核心在于斜率变化。"},
+  {chapter: "第4章 面板门限及分位数模型", q: "分位数回归模型研究的是以下哪个变量的分位数：", opts: ["被解释变量","解释变量","扰动项","以上都不对"], ans: "A", exp: "分位数回归研究的是被解释变量 Y 的条件分位数——即在给定 X 的条件下，Y 的 τ 分位点如何随 X 变化：Q_τ(Y|X) = X'β_τ。这与 OLS 研究 E(Y|X) 形成对比。"},
+  {chapter: "第4章 面板门限及分位数模型", q: "中位数回归中，分位点取值为：", opts: ["0","0.5","1","2"], ans: "B", exp: "中位数位于分布的 50% 位置，对应分位点 τ = 0.5。τ = 0 是最小值，τ = 1 是最大值。分位点的取值范围是 [0,1]。"},
+  {chapter: "第4章 面板门限及分位数模型", q: "在中位数回归模型的估计中，我们最小化的目标函数为：", opts: ["残差平方和","绝对离差和","残差中位数","残差平方中位数"], ans: "B", exp: "中位数回归（LAD）最小化的是绝对离差和 Σ|y_i - X_i'β|。OLS 最小化残差平方和（A），这是两者最根本的区别。LAD 对异常值更加稳健。"},
+  {chapter: "第4章 面板门限及分位数模型", q: "在面板分位数回归模型中，我们主要使用的模型是：", opts: ["固定效应模型","混合模型","随机效应模型","以上都不对"], ans: "A", exp: "面板分位数回归主要使用固定效应模型框架，通过引入个体固定效应来控制不随时间变化的个体异质性，同时在不同分位点估计回归系数。"},
+  {chapter: "第4章 面板门限及分位数模型", q: "在分析学历对收入影响的分位数回归模型中，如果分位点设定为 0.9，那么模型分析的是：", opts: ["高收入人群学历对收入的影响","高学历人群学历对收入的影响","低收入人群学历对收入的影响","低学历人群学历对收入的影响"], ans: "A", exp: "分位点 τ = 0.9 表示被解释变量（收入）分布的第 90 百分位处，即高收入人群。该分位点上的回归系数反映了学历对高收入群体收入的边际影响。注意分位是按 Y（收入）划分的，不是按 X（学历）划分的。"},
+
+  // 第 5 章 空间面板回归模型
+  {chapter: "第5章 空间面板回归模型", q: "地理第一定律是指：", opts: ["距离越远相关性越强","距离越近相关性越强","差异性越大相关性越强","差异越小相关性越强"], ans: "B", exp: "地理第一定律（Tobler's First Law of Geography）的核心表述是：距离越近的事物相关性越强（\"Everything is related to everything else, but near things are more related than distant things\"）。"},
+  {chapter: "第5章 空间面板回归模型", q: "邻接矩阵对角线上元素为：", opts: ["1","0","与相邻个体数有关","100"], ans: "B", exp: "邻接矩阵定义 w_{ij} = 1 仅当 i 与 j 相邻，对角线上 w_{ii} 表示个体与自身的相邻关系——一个地区不与自己相邻，因此对角元素恒为 0。"},
+  {chapter: "第5章 空间面板回归模型", q: "以下不属于邻接类型的是：", opts: ["车邻接","象邻接","后邻接","土邻接"], ans: "D", exp: "空间计量中的邻接类型借用国际象棋的走法命名：车(Rook)走直线（共边）、象(Bishop)走斜线（共顶点）、后(Queen)两者皆可。\"土\"是中国象棋的棋子，不存在于空间计量的邻接分类中。"},
+  {chapter: "第5章 空间面板回归模型", q: "在对邻接矩阵进行标准化时，通常是矩阵元素除以：", opts: ["所在行的元素之和","所在列的元素之和","矩阵所有元素之和","所在行和列的元素之和"], ans: "A", exp: "行标准化是最常用的标准化方法：每个元素 w_{ij} 除以所在行元素之和 Σ_j w_{ij}。标准化后每行之和=1，WY 可解释为邻居被解释变量的加权平均，具有直观的经济含义。"},
+  {chapter: "第5章 空间面板回归模型", q: "莫兰指数描述的是 X 与（）的相关系数：", opts: ["W","WX","WXW","XWX"], ans: "B", exp: "Moran's I 衡量 X 与其空间滞后项 WX 之间的相关关系——即 X 与其邻居加权平均值之间的相关性。正莫兰指数表示相似值聚集（高高相邻或低低相邻），负莫兰指数表示相异值聚集。"},
+  {chapter: "第5章 空间面板回归模型", q: "当不存在空间自相关时，莫兰指数的期望是：", opts: ["1/(n-1)","n/(n-1)","-1/(n-1)","-n/(n-1)"], ans: "C", exp: "在无空间自相关的原假设下，莫兰指数的理论期望为 E(I) = -1/(n-1)。当样本量 n 较大时，该期望接近 0。注意莫兰指数取值范围大约是 [-1,1]。"},
+  {chapter: "第5章 空间面板回归模型", q: "如果模型只描述被解释变量的空间效应，应该使用哪个模型：", opts: ["SAR","SDM","SEM","SAC"], ans: "A", exp: "SAR（Spatial Autoregressive Model，空间自回归模型）仅在被解释变量中引入空间滞后项 WY，用于捕捉 Y 的空间溢出效应（一个地区的 Y 受邻近地区 Y 的影响）。不涉及 X 或扰动项的空间效应。"},
+  {chapter: "第5章 空间面板回归模型", q: "如果模型同时描述解释变量和被解释变量的空间效应，应该选择哪个模型：", opts: ["SAR","SDM","SEM","SAC"], ans: "B", exp: "SDM（Spatial Durbin Model，空间杜宾模型）同时包含被解释变量的空间滞后 WY 和解释变量的空间滞后 WX，可以同时捕捉 Y 和 X 的空间溢出效应。这是最一般的嵌套模型。"},
+  {chapter: "第5章 空间面板回归模型", q: "如果模型只描述扰动项的空间效应，应该选择哪个模型：", opts: ["SAR","SDM","SEM","SAC"], ans: "C", exp: "SEM（Spatial Error Model，空间误差模型）将空间效应设定在扰动项中：u = λWu + ε。适用于空间相关性是通过遗漏变量或测量误差传导，而非直接的经济互动传导的情形。"},
+  {chapter: "第5章 空间面板回归模型", q: "如果模型同时描述被解释变量和扰动项的空间效应，应该选择哪个模型：", opts: ["SAR","SDM","SEM","SAC"], ans: "D", exp: "SAC（Spatial Autoregressive Combined model，也称 SARAR 模型）同时在 Y 和扰动项中引入空间效应：Y = ρW₁Y + Xβ + u, u = λW₂u + ε。该模型结合了 SAR 和 SEM 的特征。"},
+
+  // 第 6 章 二项选择模型
+  {chapter: "第6章 二项选择模型", q: "以下哪个古典假定不是线性概率模型一定会违背的：", opts: ["异方差假定","自相关假定","强外生性假定（零均值假定）","正态分布假定"], ans: "B", exp: "LPM 中 Y 是 0/1 二值变量，必然导致异方差（A, 方差=p(1-p) 随 X 变化）和违背正态性（D, 扰动项是离散的两点分布）。强外生性也可能因遗漏变量而违背。但自相关假定在截面数据中通常不涉及，因此不一定会被违背。"},
+  {chapter: "第6章 二项选择模型", q: "以下哪个模型不属于我们常用于建立二项选择模型的方法：", opts: ["广义线性模型","倾向得分分模型","可加随机效用模型","随机效应模型"], ans: "D", exp: "二项选择模型的三大建模方法为：广义线性模型（Logit/Probit 属于 GLM）、倾向得分分模型、可加随机效用模型。随机效应模型是处理面板数据中个体异质性的方法，不是二项选择模型的建模框架。"},
+  {chapter: "第6章 二项选择模型", q: "通过伯努利分布的正则连接函数得到的二项选择模型是：", opts: ["Logit 模型","Probit 模型","Extreme Value 模型","Tobit 模型"], ans: "A", exp: "在 GLM 框架中，伯努利分布的正则连接函数（canonical link function）是 logit 函数 g(p) = ln(p/(1-p))。使用正则连接函数的 GLM 即为 Logit 模型。Probit 使用 probit 连接函数 Φ^{-1}(p)，不是正则连接函数。"},
+  {chapter: "第6章 二项选择模型", q: "以下哪个模型可能出现异方差的情况：", opts: ["Logit 模型","Probit 模型","第一类 Extreme Value 模型","第二类 Extreme Value 模型"], ans: "B", exp: "标准 Logit 假设误差方差恒为 π²/3，标准 Probit 假设方差恒为 1。但异方差 Probit 模型（Heteroskedastic Probit）是常见的扩展形式，允许方差随协变量变化，因此 Probit 模型可能存在异方差情况。"},
+  {chapter: "第6章 二项选择模型", q: "对于二项选择模型，我们最常用的估计方法是：", opts: ["最小二乘估计","极大似然估计","矩估计","广义矩估计"], ans: "B", exp: "二项选择模型（Logit/Probit）是非线性模型，极大似然估计（MLE）是最常用的估计方法。MLE 充分利用了 Y 的伯努利分布信息，得到一致且渐进有效的估计量。"},
+  {chapter: "第6章 二项选择模型", q: "以下哪个是计算 McFadden 可决系数的公式：", opts: ["lnL/lnL₀","lnL₀/lnL","1 - lnL/lnL₀","1 - lnL₀/lnL"], ans: "C", exp: "McFadden 伪 R² 的公式为 R²_McF = 1 - lnL/lnL₀，其中 lnL 是全模型的对数似然，lnL₀ 是仅含截距项的对数似然。取值范围 [0,1]，值越大拟合越好。"},
+  {chapter: "第6章 二项选择模型", q: "在二项选择模型中，我们用于检验单个回归系数显著性的检验方法是：", opts: ["t 检验","似然比检验","Wald 检验","拉格朗日乘数检验"], ans: "C", exp: "由于二项选择模型中 Y 不服从正态分布，传统的 t 检验失效。在 MLE 框架下，三大检验（Wald、LR、LM）中 Wald 检验最常用于检验单个系数的显著性，Stata 输出的 z 统计量即基于 Wald 检验原理。"},
+  {chapter: "第6章 二项选择模型", q: "在 Logit 模型中，回归系数的经济意义是：", opts: ["X 对 Y 的机会比的边际效应","X 对 Y 的机会比的半弹性","X 对 Y 的机会比的弹性","X 对 Y 的对数机会比的弹性"], ans: "B", exp: "Logit 模型 ln(P/(1-P)) = Xβ，β_j = ∂ln(odds)/∂X_j。因此 β_j 表示 X 每变化一个单位，对数机会比的变化量，即 X 对机会比的半弹性（semi-elasticity）。"},
+  {chapter: "第6章 二项选择模型", q: "Probit 模型的回归系数与可加随机效用模型系数的关系是：", opts: ["β = β₁ + β₂","β = β₁ - β₂","β = β₁ × β₂","β = β₁/β₂"], ans: "B", exp: "在可加随机效用框架中，个体选择方案 1 当且仅当 U₁* > U₀*，即 X(β₁ - β₀) + (u₁ - u₀) > 0。因此 Probit 估计的系数向量 β = β₁ - β₀（两组系数之差）。"},
+  {chapter: "第6章 二项选择模型", q: "在二项选择模型中，极大似然估计方差的稳健估计主要用于避免：", opts: ["模型设定问题","参数估计问题","模型检验问题","模型应用问题"], ans: "A", exp: "MLE 的稳健方差估计（Huber-White sandwich estimator）在模型可能设定错误时（如分布假设不正确、存在异方差等）仍然提供一致的方差-协方差矩阵估计，保证假设检验的有效性。"},
+
+  // 第 7 章 多项选择模型
+  {chapter: "第7章 多项选择模型", q: "当我们关注的是网购商品的星级评价影响因素时，我们应该使用的 Stata 函数是：", opts: ["regress","mlogit","clogit","oprobit"], ans: "D", exp: "星级评价（1 星、2 星、3 星、4 星、5 星）是有序分类变量——1<2<3<4<5 有自然顺序。应使用有序 Probit（oprobit）或有序 Logit（ologit）模型，而非处理连续变量的 regress 或处理无序选择的 mlogit。"},
+  {chapter: "第7章 多项选择模型", q: "当我们关注的有序变量分为 5 个类别时，待估的门限参数个数为：", opts: ["2","3","4","5"], ans: "C", exp: "有序选择模型需要 K-1 个门限参数将潜变量空间划分为 K 个区间。5 个类别 → 需要 4 个门限参数：μ₁, μ₂, μ₃, μ₄，满足 -∞ < μ₁ < μ₂ < μ₃ < μ₄ < +∞。"},
+  {chapter: "第7章 多项选择模型", q: "我们建立对数收入对商品满意程度（3 个等级）的有序 Probit 模型，获得对数收入的系数为 0.45。此系数代表的经济意义为：", opts: ["收入每增加 1 个单位，满意程度增加 0.45 个单位","收入每增加 1%，满意程度增加 0.0045 个单位","收入每增加 1 个单位，满意程度增加 0.45 个标准差","收入每增加 1%，满意程度增加 0.0045 个标准差"], ans: "D", exp: "有序 Probit 中，对数收入的系数 0.45 表示对数收入增 1（收入翻倍），潜变量 Y* 增加 0.45 个标准差。收入增 1% ≈ 对数收入增 0.01，故潜变量增 0.45 × 0.01 = 0.0045 个标准差。"},
+  {chapter: "第7章 多项选择模型", q: "对于一个五分类的有序多项选择模型，每个解释变量可以分析几个边际效应：", opts: ["1","4","5","6"], ans: "C", exp: "有序选择模型的边际效应计算的是 X 变化对每个类别概率的偏效应。5 个类别 → 每个解释变量可以计算 5 个边际效应：∂P(Y=1)/∂X, ∂P(Y=2)/∂X, ..., ∂P(Y=5)/∂X。这 5 个边际效应之和为 0。"},
+  {chapter: "第7章 多项选择模型", q: "对于无序多项选择模型，我们主要使用的建模方法是：", opts: ["广义线性模型","倾向得分分模型","可加随机效用模型","线性概率模型"], ans: "C", exp: "无序多项选择模型（即多项 Logit）的微观基础是可加随机效用模型（ARUM）：个体选择效用最大的方案 U_{ij} = V_{ij} + ε_{ij}，其中 ε_{ij} 服从第 1 类极值分布时可推导出多项 Logit 模型。"},
+  {chapter: "第7章 多项选择模型", q: "当我们关注商品价格对商品品牌选择的多项选择模型中，我们应该使用的 Stata 函数是：", opts: ["logit","oprobit","mlogit","clogit"], ans: "C", exp: "品牌选择是无序分类变量（品牌之间没有自然排序），应使用多项 Logit 模型（mlogit）。logit 用于二项选择，oprobit 用于有序选择，clogit 用于条件 Logit（强调方案特征）。"},
+  {chapter: "第7章 多项选择模型", q: "当我们关注受教育水平对娱乐方式选择影响的多项选择模型中，我们应该使用的 Stata 函数是：", opts: ["logit","oprobit","mlogit","clogit"], ans: "C", exp: "娱乐方式（看电影/打球/逛街/宅家等）也是无序分类变量，受教育水平是主体特征变量。应使用 mlogit，其中受教育水平的系数随娱乐方式而变化（β_j）。"},
+  {chapter: "第7章 多项选择模型", q: "对主体特征变量建立多项 Logit 模型时，我们对于固定效用的设定应该是：", opts: ["V_{ij} = X_i'β_j（系数随方案变化）","V_{ij} = Z_{ij}'β_i","V_{ij} = Z_{ij}'β","V_{ij} = X_i'β"], ans: "A", exp: "主体特征变量 X_i 仅随个体 i 变化，不随方案 j 变化。其对不同方案的效用影响必然不同（如：高收入可能增加选奔驰的概率但减少选公交的概率），因此系数 β_j 随方案 j 变化，即 V_{ij} = X_i'β_j。"},
+  {chapter: "第7章 多项选择模型", q: "对于一个四分类的 Conditional Logit 模型，每个客体特征变量至多可以分析几个边际效应：", opts: ["3","4","8","16"], ans: "B", exp: "条件 Logit 模型中，客体特征变量（如产品价格）随方案变化。边际效应衡量该变量变化时每个方案被选概率的变化。4 个方案 → 每个客体特征变量至多可计算 4 个边际效应（对每个方案概率的偏效应）。"},
+  {chapter: "第7章 多项选择模型", q: "对于有序多项选择模型，我们主要使用的建模方法是：", opts: ["广义线性模型","倾向得分分模型","可加随机效用模型","线性概率模型"], ans: "A", exp: "有序 Probit/Logit 模型可以纳入广义线性模型（GLM）框架——通过累积连接函数将有序类别概率与线性预测变量联系起来。无序多项选择模型则主要基于可加随机效用模型（C）。"},
+
+  // 第 8 章 截尾及截断模型
+  {chapter: "第8章 截尾及截断模型", q: "以下哪个变量特征不宜使用 Tobit 模型：", opts: ["上班通勤方式的选择","每年旅游消费金额","已婚妇女工资收入","公司绩效考核得分"], ans: "A", exp: "Tobit 模型适用于存在截尾的连续变量。上班通勤方式的选择是二值或多分选择变量（开车/公交/地铁等），属于分类变量，不应使用 Tobit，而应使用 Logit/Probit 或多项选择模型。"},
+  {chapter: "第8章 截尾及截断模型", q: "以下哪个数据属于截尾数据：", opts: ["公司员工薪酬数据","保险参保人费用数据","股民股票投资数据","学生旅游消费数据"], ans: "B", exp: "保险参保人费用数据通常存在赔付上限或免赔额——超出上限的医疗费用被截断（我们知道参保人的其他信息 X，但费用 Y 被截断在阈值处）。这正是截尾数据的典型特征：我们能观察到所有参保人（X 完整），但 Y 在阈值处被截。"},
+  {chapter: "第8章 截尾及截断模型", q: "以下哪个数据属于截断数据：", opts: ["医院病人费用数据","大学生旅游消费数据","企业员工房产投资数据","居民保险投保金额数据"], ans: "B", exp: "大学生旅游消费数据中，我们只能观察到出游的学生（Y > 0），不出游的学生完全不在样本中——即只有当 Y 超过 0 这个阈值时，整个观测才存在。这是截断数据：整个 (X,Y) 观测依赖于 Y 的值。"},
+  {chapter: "第8章 截尾及截断模型", q: "以下哪个数据结构属于左截断数据：", opts: ["y = y* if y* > L, y = L if y* ≤ L","y = y* if y* < U, y = U if y* ≥ U","y = y* 且 y* > L","y = y* 且 y* < U"], ans: "C", exp: "A 是左截尾（在 L 处截），B 是右截尾，C 是左截断——仅当 y* > L 时存在观测且 y = y*。截断的关键特征是小于阈值的观测完全不可见，可观测到的数据就是 y* 本身，不需要替换为阈值 L。"},
+  {chapter: "第8章 截尾及截断模型", q: "截尾数据最常使用的极大似然估计方法是最大化：", opts: ["条件似然","边际似然","伪似然","混合似然"], ans: "D", exp: "截尾数据的似然函数由两部分混合而成：对于未截尾的观测，使用 Y = y* 的密度函数 f(y|X)；对于截尾的观测，使用 Y 被截的概率 P(censored|X)。因此截尾数据的似然被称为混合似然（Hybrid/Mixed Likelihood）。"},
+  {chapter: "第8章 截尾及截断模型", q: "在 Tobit 模型的 Stata 编程中，如果在 10 这一点右截尾，需要输入的参数设置为：", opts: ["ll(0)","ll(10)","ul(0)","ul(10)"], ans: "D", exp: "Stata Tobit 命令中，ll() 表示左截尾点（lower limit），ul() 表示右截尾点（upper limit）。在 10 处右截尾意味着 Y ≤ 10，超过 10 的被视为 10，因此应使用 ul(10)。"},
+  {chapter: "第8章 截尾及截断模型", q: "对于样本选择模型参与方程和定量方程的方差识别性，以下说法正确的是：", opts: ["参与方程与定量方程的方差均可识别","参与方程与定量方程的方差均不可识别","参与方程的方差可以识别，定量方程的方差不可识别","参与方程的方差不可识别，定量方程的方差可以识别"], ans: "D", exp: "在样本选择模型中，参与（选择）方程是二值选择模型（Probit），其方差不可识别（通常标准化为 1）；定量（结果）方程是连续变量的回归方程，其方差 σ² 可以识别并估计。"},
+  {chapter: "第8章 截尾及截断模型", q: "除了极大似然估计以外，样本选择模型常见的估计方法还有：", opts: ["最小二乘估计","加权最小二乘估计","Heckman 两步估计","两阶段最小二乘估计"], ans: "C", exp: "Heckman 两步法是样本选择模型最经典的替代估计方法：第一步用 Probit 估计选择方程，计算逆米尔斯比率（λ）；第二步在结果方程中加入 λ 作为额外解释变量，用 OLS 估计。该方法比 MLE 简单但效率略低。"},
+  {chapter: "第8章 截尾及截断模型", q: "截断数据最常使用的极大似然估计方法是最大化：", opts: ["条件似然","边际似然","伪似然","混合似然"], ans: "A", exp: "截断数据的似然是条件似然——条件于观测被包含在样本中（即 Y 在阈值范围内）。似然函数为 f(y|X)/P(in sample|X)，分母是\"被观测到\"的概率。这与截尾数据的混合似然不同。"},
+  {chapter: "第8章 截尾及截断模型", q: "样本选择模型的使用范围是：", opts: ["只能使用于截尾数据","只能使用于截断数据","可以使用于截尾数据和截断数据","不能使用于截尾数据或截断数据"], ans: "C", exp: "样本选择模型（Heckman 模型）是一个通用框架，可同时适用于截尾数据和截断数据。其核心思想是通过选择方程来修正样本选择偏误，不论这种偏差来源于截尾还是截断机制。"},
+
+  // 第 9 章 计数模型
+  {chapter: "第9章 计数模型", q: "以下关于大学生的数据中属于计数数据的是：", opts: ["本年度所获得的学分","本年度发表的论文数量","本年度考试的平均成绩","本年度是否有挂科的情况"], ans: "B", exp: "计数数据必须是非负整数。论文数量（0 篇、1 篇、2 篇…）符合计数数据定义。学分和平均成绩是连续变量（可以有小数），是否有挂科是二值变量（0/1），都不是计数数据。"},
+  {chapter: "第9章 计数模型", q: "以下哪种情况可以使用线性回归模型对计数变量建模：", opts: ["数量级较小","数量级较大","不存在零值的情况","存在零值的情况"], ans: "B", exp: "当计数数据的期望值数量级较大时（如均值>100），泊松分布近似正态分布，离散性的影响变小，可以使用线性回归近似。数量级小（如 0-5 的计数）时离散性显著，线性回归不再适用。"},
+  {chapter: "第9章 计数模型", q: "泊松分布是通过以下哪种分布推广获得的：", opts: ["伯努利分布","负二项分布","二项分布","Gamma 分布"], ans: "C", exp: "泊松分布是二项分布的极限形式：当试验次数 n → ∞、成功概率 p → 0，且 np → λ（常数）时，二项分布 Bin(n,p) 趋近于泊松分布 Poisson(λ)。"},
+  {chapter: "第9章 计数模型", q: "以下关于泊松模型的说话错误的是：", opts: ["泊松模型属于广义线性模型","泊松模型属于非线性模型","泊松模型属于线性模型","泊松模型主要使用极大似然进行估计"], ans: "C", exp: "泊松模型通过指数连接函数 ln(E(Y|X)) = Xβ 建立非线性关系，属于非线性模型和广义线性模型（GLM）。说它\"属于线性模型\"是错误的。泊松模型使用 MLE 估计（D 正确）。"},
+  {chapter: "第9章 计数模型", q: "以下关于泊松分布的特点说话正确的是：", opts: ["具有等均差性","具有过度分散性","具有过小分散性","具有分散不确定性"], ans: "A", exp: "泊松分布的核心特征是等均差性（Equidispersion）——均值等于方差：E(Y) = Var(Y) = λ。过度分散性（Var > Mean）是负二项分布的特征，是实际数据常常见的违背泊松假设的情况。"},
+  {chapter: "第9章 计数模型", q: "以下关于泊松分布的特点正确的是：", opts: ["通常会高估零的比例","通常会低估零的比例","通常不会高估也不会低估零的比例","以上说法都不对"], ans: "B", exp: "实际计数数据往往存在\"零通胀\"（zero inflation）现象——零值的比例高于泊松分布的理论预测。因此泊松模型通常会低估零的比例。这催生了零通胀泊松模型（ZIP）和零通胀负二项模型（ZINB）。"},
+  {chapter: "第9章 计数模型", q: "负二项分布是在泊松分布的基础上假设随机参数服从什么分布：", opts: ["均匀分布","正态分布","卡方分布","Gamma 分布"], ans: "D", exp: "负二项分布可以看作泊松分布与 Gamma 分布的混合：假设 Y|λ ~ Poisson(λ)，而 λ ~ Gamma，则 Y 的边际分布为负二项分布。Gamma 分布的变异引入了过度分散。"},
+  {chapter: "第9章 计数模型", q: "NB2 模型中的\"2\"代表的含义是：", opts: ["负二项分布中的\"二\"","第 2 类负二项分布","方差是均值的 2 倍","方差是均值的 2 次函数"], ans: "D", exp: "NB2 中的\"2\"指方差函数中 μ 的指数：Var(Y) = μ + αμ²。即方差是均值的 2 次（二）函数。NB1 对应 Var(Y) = μ + αμ（方差是均值的一次函数）。两种形式都是常见的负二项参数化。"},
+  {chapter: "第9章 计数模型", q: "泊松模型和负二项模型中，回归系数的经济意义是解释变量对被解释变量的：", opts: ["边际效应","弹性","半弹性","交互效应"], ans: "C", exp: "泊松和负二项模型使用对数连接函数 ln E(Y|X) = Xβ。因此 β_j = ∂ln E(Y|X)/∂X_j，即 X 每变化一个单位，Y 的期望变化 100β_j%——这是半弹性（semi-elasticity）的定义。"},
+  {chapter: "第9章 计数模型", q: "负二项模型相比于泊松模型的优势在于：", opts: ["模型更简单","模型更容易解释","解决了泊松模型等均差性的特点","解决了泊松模型非线性的特点"], ans: "C", exp: "负二项模型的核心优势是解决了泊松模型等均差性的限制——通过引入额外参数 α 允许方差大于均值（过度分散），更符合实际数据特征。负二项并不比泊松简单（A 错），解释方式类似（B 错），两者都是非线性模型（D 错）。"},
+
+  // 第 10 章 生存分析
+  {chapter: "第10章 生存分析", q: "一个久期数据样本可以看做：", opts: ["一个截面数据样本","一个连续时间序列样本","一个二元离散时间序列样本","一个多元离散时间序列样本"], ans: "C", exp: "久期数据在每个时间点上记录事件是否发生（是=1/否=0），构成一个 0-1 二元序列，时间维度是离散的（按年/月/日记录），因此可看作一个二元离散时间序列样本。"},
+  {chapter: "第10章 生存分析", q: "久期数据常遇到以下哪种情况：", opts: ["左截尾","右截尾","左截断","右截断"], ans: "B", exp: "久期数据最常见的问题是右截尾——在研究结束时，有些个体的\"事件\"尚未发生（如研究截止时失业者还未找到工作），我们只知道其存活时间至少到研究结束，但不知道确切的事件时间。"},
+  {chapter: "第10章 生存分析", q: "以下哪个分布函数不是生存分析中特有的：", opts: ["密度函数","生存函数","风险函数","累积风险函数"], ans: "A", exp: "密度函数 f(t) 是所有概率分布都有的基本函数。而生存函数 S(t)、风险函数 h(t) 和累积风险函数 H(t) 是生存分析中专门定义和使用的概念，用于描述事件发生的时间特征。"},
+  {chapter: "第10章 生存分析", q: "对于以下久期数据：2, 5+, 8, 10, 11+, 20, 22+，其中\"+\"表示数据为右截尾。那么在 10 这个时间点的风险函数估计为：", opts: ["1/3","1/4","1/5","1/7"], ans: "B", exp: "Kaplan-Meier 法计算风险率：在 t=10 时，风险集（仍存活且未截尾的个体）包括 {10, 11+, 20, 22+} = 4 个个体（5+、8 已退出风险集），其中 t=10 有 1 个事件，风险率为 1/4。"},
+  {chapter: "第10章 生存分析", q: "在对久期数据建模时，我们是对以下哪个函数进行建模的：", opts: ["条件期望函数","生存函数","风险函数","累积风险函数"], ans: "C", exp: "生存分析中的回归模型（如 Cox 模型、加速失效时间模型等）都是对风险函数建模——研究协变量 X 如何影响事件在某个时刻瞬间发生的\"速率\"（风险率）。这比直接对期望生存时间建模更自然。"},
+  {chapter: "第10章 生存分析", q: "当我们建立指数模型时，我们假设风险函数随时间：", opts: ["不变","递增","递减","不确定"], ans: "A", exp: "指数模型假设 h(t) = λ（常数），风险函数随时间不变——这就是指数分布的\"无记忆性\"（memoryless property）。任何时刻的风险率都相同，不依赖于已经存活了多久。"},
+  {chapter: "第10章 生存分析", q: "在 Weibull 模型中，当风险随时间递减时，形状参数 a 的取值范围应该是：", opts: ["a > 0","a < 0","0 < a < 1","a = 0"], ans: "C", exp: "Weibull 风险函数 h(t) = λat^{a-1}。当 0 < a < 1 时，t^{a-1} 随 t 增大而减小，风险函数单调递减。这常见于\"磨合期\"——早期风险高，随时间推移风险降低。a = 1 是常数风险（指数），a > 1 风险递增。"},
+  {chapter: "第10章 生存分析", q: "在 Cox 模型中，以下说法正确的是：", opts: ["风险函数随时间变化部分和随解释变量变化部分均为参数形式","风险函数随时间变化部分和随解释变量变化部分均为非参数形式","风险函数随时间变化部分为参数形式，随解释变量变化部分为非参数形式","风险函数随时间变化部分为非参数形式，随解释变量变化部分为参数形式"], ans: "D", exp: "Cox 模型 h(t|X) = h_0(t)exp(Xβ) 中，基准风险 h_0(t) 随时间变化的部分是非参数的（不预设具体函数形式），而协变量效应 exp(Xβ) 是参数形式的。因此 Cox 模型是半参数模型。"},
+  {chapter: "第10章 生存分析", q: "在 Cox 模型中，当解释变量 X 为连续变量时，其系数 β 表示解释变量对风险函数的：", opts: ["边际效应","半弹性","弹性","交互效应"], ans: "B", exp: "Cox 模型中 ln h(t|X) = ln h_0(t) + Xβ，因此 β = ∂ln h(t|X)/∂X，即 X 每增加一个单位，风险函数变化 100β%——这是半弹性（semi-elasticity）。注意风险比 HR = exp(β)。"},
+  {chapter: "第10章 生存分析", q: "Cox 模型属于：", opts: ["参数模型","非参数模型","半参数模型","线性模型"], ans: "C", exp: "Cox 模型（Cox Proportional Hazards Model）是典型的半参数模型：基准风险函数 h_0(t) 形式不限（非参数），协变量效应参数化为 exp(Xβ)（参数）。这一特性使 Cox 模型在生存分析中非常灵活和常用。"},
+
+  // 第 11 章 PSM 模型及 DID 模型
+  {chapter: "第11章 PSM 模型及 DID 模型", q: "以下哪个属于处理组平均处理效应：", opts: ["E(Y_{1i} - Y_{0i})","E(Y_{1i} - Y_{0i} | D = 1)","E(Y_{1i} - Y_{0i} | D = 0)","E(Y_{1i} - Y_{0i} | X = c)"], ans: "B", exp: "ATT（Average Treatment Effect on the Treated）的定义就是处理组的平均处理效应：E(Y_{1i} - Y_{0i} | D = 1)，即条件于 D = 1（接受了处理）的处理效应。A 是 ATE（全体），C 是 ATU（控制组），D 是条件 ATE。"},
+  {chapter: "第11章 PSM 模型及 DID 模型", q: "以下哪一项为反事实框架下的可忽略性假设：", opts: ["(Y_{1i}, Y_{0i})⊥D_i | X_i","D_i⊥(Y_{1i}, Y_{0i})","(Y_{1i}, Y_{0i})⊥X_i | D_i","(Y_{1i}, Y_{0i})⊥X_i"], ans: "A", exp: "可忽略性假设（条件独立假设，CIA）要求在给定控制变量 X 的条件下，潜在结果与处理分配独立：(Y_{1i}, Y_{0i})⊥D_i | X_i。B 缺少条件 X（无条件独立太强），C 和 D 的变量位置不对。"},
+  {chapter: "第11章 PSM 模型及 DID 模型", q: "假设我们有两个处理组样本，其(Y, X)分别为(4, 2), (1, 6)；同时我们有两个控制组样本，其(Y, X)分别为(8, 3), (7, 1)。那么这组数据的控制组处理效应 ATU 的估计为：", opts: ["6.5","4.5","5","3.5"], ans: "D", exp: "ATU 是控制组假如接受处理的效应。对每个控制组个体，用最近邻匹配找到最接近的处理组个体作为反事实：控制组(8, 3)：最近处理组是(4, 2)，Ŷ₁ = 4，原 Y₀ = 8，效应 = 4-8 = -4。控制组(7, 1)：最近处理组是(4, 2)，Ŷ₁ = 4，原 Y₀ = 7，效应 = 4-7 = -3。ATU = |(-4)+(-3)|/2 = 3.5（绝对值）"},
+  {chapter: "第11章 PSM 模型及 DID 模型", q: "以下关于 K 紧邻匹配的说法正确的是：", opts: ["只能进行一对一匹配","可能出现一对多匹配","可能存在匹配失败的样本","仅适用于马氏距离匹配"], ans: "B", exp: "K 紧邻匹配选择 K 个最近的对照组个体与每个处理组个体匹配，因此可能出现一对多匹配（当 K>1 时）。A 错误（K 可以>1），C 错误（K 紧邻总能找到最近邻居），D 错误（可以使用多种距离度量）。"},
+  {chapter: "第11章 PSM 模型及 DID 模型", q: "以下关于卡尺匹配说话错误的是：", opts: ["只能进行一对一匹配","可能存在匹配失败的样本","可能存在一对多匹配","可以与 K 紧邻匹配相结合使用"], ans: "A", exp: "卡尺匹配只在一定距离（卡尺）范围内进行匹配，并非只能一对一，可以有一对多匹配。卡尺匹配确实可能存在匹配失败的样本（范围内无邻居），也可以与 K 紧邻结合使用。因此 A 是错误说法。"},
+  {chapter: "第11章 PSM 模型及 DID 模型", q: "我们对匹配效果进行检验时，主要希望确保：", opts: ["处理组与控制组的 X 足够类似","处理组与控制组的 X 有显著不同","处理组与控制组的 Y 足够类似","处理组与控制组的 Y 有显著不同"], ans: "A", exp: "匹配效果检验（平衡性检验）的目标是确保匹配后处理组与控制组的协变量 X 足够类似——两组在可观测特征上不再有显著差异，从而模拟随机实验的条件。匹配后我们不应再看到 X 的显著差异。"},
+  {chapter: "第11章 PSM 模型及 DID 模型", q: "我们使用普通的 DID 模型时，需要假设：", opts: ["不遗漏重要变量","遗漏变量对 Y 的影响是线性的","遗漏变量不随时间发生变化","遗漏变量不随个体发生变化"], ans: "C", exp: "普通 DID 的核心假设是平行趋势假设，其等价条件是：遗漏变量不随时间发生变化——所有不随时间变化的遗漏因素都通过差分被消除。A（不遗漏变量）太强，DID 就是用来处理遗漏变量的；B 和 D 不是 DID 的核心假设。"},
+  {chapter: "第11章 PSM 模型及 DID 模型", q: "以下哪种情况我们不能使用普通的 DID 模型：", opts: ["存在遗漏重要变量","处理是完全随机的","存在样本选择现象","遗漏变量不随时间变化"], ans: "C", exp: "当存在样本选择现象时，处理分配可能受到不可观测因素的影响，平行趋势假设很可能不成立，普通 DID 不再适用。A 恰好是 DID 试图解决的问题，B 反而是 DID 的理想条件，D 是 DID 成立的条件。"},
+  {chapter: "第11章 PSM 模型及 DID 模型", q: "普通 DID 模型估计的处理效应是：", opts: ["ATE","ATT","ATU","以上三者皆是"], ans: "B", exp: "普通 DID（双重差分）通过比较处理组的前后变化与控制组的前后变化，识别的是 ATT（处理组的平均处理效应）。因为在实际操作中，处理只能加于处理组，DID 识别的自然是处理组的效应。"},
+  {chapter: "第11章 PSM 模型及 DID 模型", q: "在文献《董事高管责任保险降低了企业风险吗？——基于短视长投和信贷获取的视角》中，使用 PSM-DID 而非普通 DID 模型的原因是：", opts: ["董事高管购买责任保险存在内生性","模型可能遗漏随时间变化的重要变量","模型中的解释变量对被解释变量的影响可能是非线性的","模型中的处理组和控制组样本个数严重失衡"], ans: "A", exp: "企业是否购买董责险不是随机决定的——它受到企业规模、治理结构、风险偏好等特征的影响，存在严重的内生性问题。PSM-DID 先用倾向得分匹配构建更可比的对照组，再结合 DID 消除不随时间变化的混淆因素，从而更可靠地识别因果效应。"},
+
+  // 第 12 章 RDD 模型与分位数回归
+  {chapter: "第12章 RDD 模型与分位数回归", q: "以下对 RDD 模型使用范围的说法正确的是：", opts: ["仅适用于时间序列数据","仅适用于面板数据","可适用于截面数据","不可适用于截面数据"], ans: "C", exp: "RDD 模型对数据结构没有特定限制，可适用于截面数据、面板数据和时间序列数据。关键在于存在一个明确的断点/阈值，使得个体在断点两侧的处理状态发生（准）随机变化。"},
+  {chapter: "第12章 RDD 模型与分位数回归", q: "RDD 模型主要估计的处理效应是：", opts: ["ATE","ATT","ATU","LATE"], ans: "D", exp: "RDD 识别的处理效应仅在断点附近有效，是 LATE（局部平均处理效应）——即对那些因恰好位于断点某一侧而改变处理状态的\"依从者\"（compliers）的处理效应。不能推广到远离断点的个体。"},
+  {chapter: "第12章 RDD 模型与分位数回归", q: "相比于精确断点回归，模糊断点回归指：", opts: ["从控制组到处理组的跳跃位置不确定","在断点处，从控制组到处理组是否跳跃不确定","在断点处，从控制组到处理组跳跃的方式不确定","在断点处，从控制组到处理组跳跃的样本不确定"], ans: "B", exp: "精确断点中，断点两侧处理概率从 0 跳至 1（确定性跳跃）；模糊断点中，处理概率在断点处有所增加但不一定是 0→1，即跳跃的发生与幅度不确定。模糊 RDD 需用断点作为工具变量进行 2SLS 估计。"},
+  {chapter: "第12章 RDD 模型与分位数回归", q: "估计断点回归模型，我们使用的估计方法主要是：", opts: ["OLS","WLS","2SLS","MLE"], ans: "B", exp: "RDD 主要使用加权最小二乘（WLS）或局部线性回归——在断点附近用核函数加权，距离断点越近的观测获得越高的权重。实质上是带权重的局部线性回归。"},
+  {chapter: "第12章 RDD 模型与分位数回归", q: "估计断点回归模型选择权重的思想是：", opts: ["距离断点处越近的样本权重越高","距离断点处越近的样本权重越低","距离断点处过近或者过远的样本权重都比较低","距离断点处过近或者过远的样本权重都比较高"], ans: "A", exp: "RDD 的识别依赖于断点附近的局部随机化。离断点越近的样本在断点两侧越具有可比性（类似于随机实验），因此应对其赋予更高的权重，远离断点的样本信息量递减。"},
+  {chapter: "第12章 RDD 模型与分位数回归", q: "在文献《最低工资与劳动资源配置效率——来自断点回归设计的证据》中，使用的断点回归模型为：", opts: ["精确断点回归模型","模糊断点回归模型","以上两个模型都有使用","作者没有明确说明"], ans: "A", exp: "最低工资标准是由法律明确规定的政策线（如每小时最低工资多少钱），企业在断点处必须遵守——这是一个确定性规则。因此属于精确断点回归模型（Sharp RDD），处理状态在断点处从 0 确定性跳至 1。"},
+  {chapter: "第12章 RDD 模型与分位数回归", q: "以下哪个不属于分位数回归的使用场景：", opts: ["被解释变量的分布存在严重偏态分布","我们关注的是 X 对不同水平下 Y 的影响","被解释变量为定性变量","Y 的期望不能代表大部分样本的情况"], ans: "C", exp: "分位数回归需要被解释变量为连续变量才能计算分位数。被解释变量为定性变量时无法定义分位数，因此不属于分位数回归的使用场景。A、B、D 都是分位数回归的典型应用场景。"},
+  {chapter: "第12章 RDD 模型与分位数回归", q: "在中位数回归模型中我们使用的估计方法是：", opts: ["OLS","WLS","MLE","LAD"], ans: "D", exp: "中位数回归（τ = 0.5 的分位数回归）使用 LAD（Least Absolute Deviations，最小绝对离差法）进行估计，目标是最小化 Σ|y_i - X_i'β|。OLS 最小化残差平方和（A），不是中位数回归的方法。"},
+  {chapter: "第12章 RDD 模型与分位数回归", q: "当我们使用分位数回归估计处理效应时，我们估计的是：", opts: ["ATE","ATT","ATU","LATE"], ans: "A", exp: "分位数回归估计的是被解释变量条件分布的各个分位点上的处理效应，可以理解为在各分位点的条件 ATE——刻画了处理效应在整个分布上（而非仅均值）的异质性。这不同于 RDD 识别的 LATE（仅局部有效）。"},
+  {chapter: "第12章 RDD 模型与分位数回归", q: "在文献《指令不均衡与股票收益关系研究——基于大规模数据分位数回归的实证》中，使用分位数回归计算的分位点系数包括哪些分位点：", opts: ["0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9","0.01, 0.5, 0.99","0.05, 0.5, 0.95","0.1, 0.5, 0.9"], ans: "A", exp: "该研究系统性考察了从 0.1 到 0.9 共 9 个分位点的处理效应，覆盖了被解释变量分布的完整范围——从低分位（0.1）到高分位（0.9），每隔 0.1 取一个分位点，全面刻画效应的异质性。"},
+];
+
+let quizSize = 40;
+let currentQuestions = [];
+let currentIndex = 0;
+let stats = { correct: 0, wrong: 0, answers: [] };
+
+function setMode(n, btn) {
+  quizSize = n;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  currentQuestions = shuffle(QUESTION_BANK).slice(0, quizSize);
+  currentIndex = 0;
+  stats = { correct: 0, wrong: 0, answers: [] };
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  showQuestion();
+}
+
+function restartQuiz() {
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('startScreen').style.display = 'block';
+}
+
+function showQuestion() {
+  const q = currentQuestions[currentIndex];
+  document.getElementById('chapterTag').textContent = q.chapter;
+  document.getElementById('questionText').textContent = `第 ${currentIndex + 1} 题：${q.q}`;
+  document.getElementById('progressText').textContent = `${currentIndex + 1}/${quizSize}`;
+  document.getElementById('progressFill').style.width = `${(currentIndex / quizSize) * 100}%`;
+  document.getElementById('correctText').textContent = stats.correct;
+  document.getElementById('wrongText').textContent = stats.wrong;
+  const total = stats.correct + stats.wrong;
+  document.getElementById('accuracyText').textContent = total > 0 ? Math.round(stats.correct / total * 100) + '%' : '—';
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="option-letter">${letters[idx]}</span><span class="option-text">${opt}</span>`;
+    div.onclick = () => selectAnswer(div, letters[idx], q);
+    container.appendChild(div);
+  });
+
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('explanation').innerHTML = '';
+  document.getElementById('nextBtn').disabled = true;
+}
+
+function selectAnswer(el, selected, q) {
+  const options = document.querySelectorAll('.option');
+  options.forEach(o => o.classList.add('disabled'));
+
+  const correct = q.ans;
+  const isCorrect = selected === correct;
+
+  if (isCorrect) {
+    el.classList.add('correct');
+    stats.correct++;
+  } else {
+    el.classList.add('wrong');
+    stats.wrong++;
+    options.forEach(o => {
+      if (o.querySelector('.option-letter').textContent === correct) {
+        o.classList.add('correct');
+      }
+    });
+  }
+
+  stats.answers.push({
+    q: q.q, selected, correct,
+    isCorrect, exp: q.exp, chapter: q.chapter
+  });
+
+  const expDiv = document.getElementById('explanation');
+  expDiv.innerHTML = `<strong>${isCorrect ? '✓ 答对了！' : '✗ 答错了'}</strong><br><strong>正确答案：</strong>${correct}<br><strong>解析：</strong>${q.exp}`;
+  expDiv.classList.add('show');
+
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('correctText').textContent = stats.correct;
+  document.getElementById('wrongText').textContent = stats.wrong;
+  const total = stats.correct + stats.wrong;
+  document.getElementById('accuracyText').textContent = total > 0 ? Math.round(stats.correct / total * 100) + '%' : '—';
+
+  document.getElementById('nextBtn').textContent =
+    currentIndex === quizSize - 1 ? '查看结果 →' : '下一题 →';
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= quizSize) {
+    showResult();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+
+  const accuracy = Math.round(stats.correct / quizSize * 100);
+  const score40 = Math.round(stats.correct / quizSize * 40);
+
+  document.getElementById('scoreValue').textContent = accuracy;
+  document.getElementById('finalCorrect').textContent = stats.correct;
+  document.getElementById('finalWrong').textContent = stats.wrong;
+  document.getElementById('finalAccuracy').textContent = accuracy + '%';
+  document.getElementById('finalScore').textContent = score40;
+
+  let msg = '';
+  if (accuracy >= 90) msg = '🎉 太棒了！基础非常扎实';
+  else if (accuracy >= 75) msg = '👍 不错，继续保持';
+  else if (accuracy >= 60) msg = '⚠️ 及格线附近，需要加强';
+  else msg = '💪 加把劲，回去看脱口秀 PDF';
+
+  document.getElementById('resultMessage').textContent = msg;
+  document.getElementById('resultDetail').textContent =
+    `本题共 ${quizSize} 题，答对 ${stats.correct} 题，正确率 ${accuracy}%${quizSize === 40 ? `，相当于考试得分 ${score40} 分` : ''}`;
+
+  // 错题列表
+  const wrongList = document.getElementById('wrongList');
+  const wrong = stats.answers.filter(a => !a.isCorrect);
+  if (wrong.length > 0) {
+    let html = '<h3 style="color:#dc3545; margin-bottom: 12px;">📝 错题回顾（点击\"查看错题解析\"看详细）</h3>';
+    wrong.slice(0, 5).forEach((w, i) => {
+      html += `<div style="padding: 10px; border-left: 3px solid #dc3545; background: #fff5f5; margin-bottom: 8px; border-radius: 4px;">
+        <div style="font-weight: 600; color: #c00;">${i+1}. ${w.chapter}</div>
+        <div style="color: #555; font-size: 13px; margin-top: 4px;">你的答案：${w.selected} | 正确答案：${w.correct}</div>
+      </div>`;
+    });
+    if (wrong.length > 5) {
+      html += `<div style="color: #888; font-size: 13px;">还有 ${wrong.length - 5} 题错题…</div>`;
+    }
+    wrongList.innerHTML = html;
+  } else {
+    wrongList.innerHTML = '<h3 style="color:#28a745;">🎯 全部答对！完美！</h3>';
+  }
+
+  // 保存历史记录
+  saveHistory({
+    timestamp: new Date().toISOString(),
+    mode: quizSize,
+    correct: stats.correct,
+    total: quizSize,
+    accuracy: accuracy,
+    score40: score40
+  });
+}
+
+function reviewWrong() {
+  // 简单实现：弹窗显示所有错题
+  const wrong = stats.answers.filter(a => !a.isCorrect);
+  if (wrong.length === 0) {
+    alert('🎉 没有错题，全部答对！');
+    return;
+  }
+  let msg = `📝 你的 ${wrong.length} 道错题：\n\n`;
+  wrong.forEach((w, i) => {
+    msg += `${i+1}. [${w.chapter}]\n题目：${w.q}\n你的答案：${w.selected} | 正确答案：${w.correct}\n解析：${w.exp}\n\n`;
+  });
+  alert(msg);
+}
+
+// ============== 历史记录功能 ==============
+
+const STORAGE_KEY = 'econometrics_quiz_history_v1';
+let chartInstance = null;
+
+function loadHistory() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    return data ? JSON.parse(data) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveHistory(record) {
+  const history = loadHistory();
+  history.push(record);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+}
+
+function showHistory() {
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('historyScreen').style.display = 'block';
+
+  const history = loadHistory();
+
+  if (history.length === 0) {
+    document.getElementById('historyEmpty').style.display = 'block';
+    document.getElementById('historyContent').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('historyEmpty').style.display = 'none';
+  document.getElementById('historyContent').style.display = 'block';
+
+  // 统计数据
+  const total = history.length;
+  const avgAccuracy = Math.round(history.reduce((s, h) => s + h.accuracy, 0) / total);
+  const bestRecord = history.reduce((best, h) => h.accuracy > best.accuracy ? h : best, history[0]);
+  const lastRecord = history[history.length - 1];
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statAvg').textContent = avgAccuracy + '%';
+  document.getElementById('statBest').textContent = bestRecord.accuracy + '%';
+  document.getElementById('statBestWhen').textContent = formatDateShort(bestRecord.timestamp);
+  document.getElementById('statLast').textContent = lastRecord.accuracy + '%';
+  document.getElementById('statLastWhen').textContent = formatDateShort(lastRecord.timestamp);
+
+  // 渲染图表
+  renderChart(history);
+
+  // 渲染表格
+  renderTable(history, bestRecord);
+}
+
+function renderChart(history) {
+  const ctx = document.getElementById('progressChart').getContext('2d');
+
+  if (chartInstance) {
+    chartInstance.destroy();
+  }
+
+  const labels = history.map((h, i) => `#${i + 1}`);
+  const accuracyData = history.map(h => h.accuracy);
+  const scoreData = history.map(h => h.score40);
+
+  // 计算平均值线
+  const avg = accuracyData.reduce((a, b) => a + b, 0) / accuracyData.length;
+
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: '正确率 (%)',
+          data: accuracyData,
+          borderColor: '#667eea',
+          backgroundColor: 'rgba(102, 126, 234, 0.1)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.35,
+          pointRadius: 6,
+          pointHoverRadius: 8,
+          pointBackgroundColor: '#667eea',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          yAxisID: 'y'
+        },
+        {
+          label: '40 分制得分',
+          data: scoreData,
+          borderColor: '#ffc107',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          fill: false,
+          tension: 0.35,
+          pointRadius: 4,
+          pointBackgroundColor: '#ffc107',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          yAxisID: 'y'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'top', labels: { font: { size: 12 }, usePointStyle: true } },
+        tooltip: {
+          backgroundColor: 'rgba(0,0,0,0.85)',
+          padding: 12,
+          titleFont: { size: 13 },
+          bodyFont: { size: 12 },
+          callbacks: {
+            title: (items) => {
+              const idx = items[0].dataIndex;
+              const h = history[idx];
+              return `${h.mode} 题模式 · ${formatDate(h.timestamp)}`;
+            },
+            label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}${ctx.dataset.label.includes('正确率') ? '%' : ' 分'}`
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+          title: { display: true, text: '正确率 (%) / 得分', font: { size: 11 } },
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        },
+        x: {
+          title: { display: true, text: '刷题次数', font: { size: 11 } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+}
+
+function renderTable(history, bestRecord) {
+  const tbody = document.getElementById('historyTableBody');
+  tbody.innerHTML = '';
+
+  // 倒序展示（最新的在上面）
+  for (let i = history.length - 1; i >= 0; i--) {
+    const h = history[i];
+    const tr = document.createElement('tr');
+
+    const accClass = h.accuracy >= 75 ? 'accuracy-high' : (h.accuracy >= 60 ? 'accuracy-mid' : 'accuracy-low');
+    const isBest = h === bestRecord;
+
+    let badgeClass = 'badge-40';
+    let badgeText = '40 题';
+    if (h.mode === 20) { badgeClass = 'badge-20'; badgeText = '20 题'; }
+    else if (h.mode === 110) { badgeClass = 'badge-110'; badgeText = '110 题'; }
+
+    tr.innerHTML = `
+      <td>#${i + 1}</td>
+      <td>${formatDate(h.timestamp)}</td>
+      <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+      <td class="${accClass}">${h.accuracy}%${isBest ? '<span class="best-score">🏆 最佳</span>' : ''}</td>
+      <td>${h.score40} / 40</td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function clearHistory() {
+  if (!confirm('⚠️ 确定要清空所有刷题历史吗？\n这个操作不可恢复！')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+  showHistory();
+}
+
+function backToStart() {
+  document.getElementById('historyScreen').style.display = 'none';
+  document.getElementById('startScreen').style.display = 'block';
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  const pad = n => n.toString().padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatDateShort(ts) {
+  const d = new Date(ts);
+  const pad = n => n.toString().padStart(2, '0');
+  return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+</script>
+</body>
+</html>
